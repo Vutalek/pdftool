@@ -210,3 +210,6 @@ pyrightconfig.json
 
 # pyenv
 .python-version
+
+# pdfs
+*.pdf
