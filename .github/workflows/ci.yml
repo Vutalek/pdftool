@@ -22,28 +22,49 @@ permissions:
   contents: read
 
 jobs:
-  ci:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - &checkout
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - &setup-uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.18'
+      - run: uvx ruff@0.14.10 check src tests
+
+  unit:
+    name: Unit tests
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-uv
+      - run: uv sync --locked --group dev
+      - run: uv run --no-sync pytest -v tests/unit
+
+  integration:
+    name: Integration tests
+    needs: unit
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-uv
+      - run: uv sync --locked --group dev
+      - run: uv run --no-sync pytest -v tests/integration
+
+  build:
+    name: Build
+    needs: integration
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.build.outputs.tag }}
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: '0.9.18'
-      - run: uv sync --locked --group dev
-
-      - name: Lint
-        run: uvx ruff@0.14.10 check src tests
-
-      - name: Unit tests
-        run: uv run --no-sync pytest -v tests/unit
-
-      - name: Integration tests
-        run: uv run --no-sync pytest -v tests/integration
-
+      - *checkout
+      - *setup-uv
       - name: Build ${{ inputs.app || 'cli' }}
         id: build
         env:
@@ -65,7 +86,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: ci
+    needs: build
     if: github.event_name == 'workflow_dispatch' && inputs.release
     runs-on: ubuntu-latest
     permissions:
@@ -73,12 +94,12 @@ jobs:
     steps:
       - uses: actions/download-artifact@v7
         with:
-          name: ${{ needs.ci.outputs.tag }}
+          name: ${{ needs.build.outputs.tag }}
           path: dist
       - name: Create draft release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.ci.outputs.tag }}
+          TAG: ${{ needs.build.outputs.tag }}
         run: |
           gh release create "$TAG" dist/*.whl dist/*.tar.gz \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
