@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from src.application import Application
-from src.ui import UI
-from src.pdfengine import PdfEngine
+from pdftool.application import Application
+from pdftool.ui import UI
+from pdftool.pdfengine import PdfEngine
 
 
 class DummyApplication(Application):

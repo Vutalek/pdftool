@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from src.uis import TyperUI
+from pdftool.uis import TyperUI
 
 
 @pytest.fixture(scope="module")

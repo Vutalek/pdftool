@@ -3,7 +3,7 @@ import sys
 import pytest
 from pypdf import PdfReader
 
-from src.cli import CLIApplication
+from pdftool.cli import CLIApplication
 
 
 @pytest.fixture

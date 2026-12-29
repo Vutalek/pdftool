@@ -4,7 +4,7 @@ from typing import List
 import pytest
 from pypdf import PdfReader
 
-from src.engines import PyPdfEngine
+from pdftool.engines import PyPdfEngine
 
 @pytest.fixture(scope="module")
 def engine() -> PyPdfEngine:
