@@ -20,3 +20,7 @@ class CLIApplication(Application):
 
     def close(self) -> None:
         self.ui.close()
+
+def main() -> None:
+    app = CLIApplication()
+    app.run()
