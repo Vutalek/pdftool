@@ -31,12 +31,11 @@ def mocked_engine(mocker) -> PdfEngine:
 def application(mocked_ui, mocked_engine) -> Application:
     return DummyApplication(mocked_ui, mocked_engine)
 
-def test_run(mocker, mocked_ui, mocked_engine, application):
-    paths = [Path("f1.pdf"), Path("f2.pdf")]
+def test_run(mocker, mocked_ui, mocked_engine, pdfs, application):
     output = Path("merged.pdf")
 
     mocked_ui.get_op.return_value = "merge"
-    mocked_ui.read_merge_op.return_value = (paths, output)
+    mocked_ui.read_merge_op.return_value = (pdfs, output)
 
     mocker.patch.object(
         application,
@@ -46,7 +45,7 @@ def test_run(mocker, mocked_ui, mocked_engine, application):
 
     application.run()
 
-    mocked_engine.merge.assert_called_once_with(paths, output)
+    mocked_engine.merge.assert_called_once_with(pdfs, output)
     mocked_ui.read_merge_op.assert_called()    
     mocked_ui.error_message.assert_not_called()
-    mocked_ui.success_merge_op.assert_called_once_with(paths, output)
+    mocked_ui.success_merge_op.assert_called_once_with(pdfs, output)
