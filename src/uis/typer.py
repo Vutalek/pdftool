@@ -12,7 +12,7 @@ class TyperUI(UI):
         super().__init__()
         self.app = typer.Typer(no_args_is_help=True)
         self._op: Optional[OpType] = None
-        self._merge_args: Optional[Tuple[List[str], str]] = None
+        self._merge_args: Optional[Tuple[List[Path], Path]] = None
 
         @self.app.callback()
         def main() -> None:
@@ -32,7 +32,7 @@ class TyperUI(UI):
     ) -> None:
         """Merge PDF files in the given order."""
         self._op = "merge"
-        self._merge_args = ([str(path) for path in files], str(output))
+        self._merge_args = (files, output)
 
     def init(self) -> None:
         self._op = None
@@ -48,12 +48,12 @@ class TyperUI(UI):
             raise RuntimeError("No operation has been selected. Call init() first.")
         return self._op
 
-    def read_merge_op(self) -> Tuple[List[str], str]:
+    def read_merge_op(self) -> Tuple[List[Path], Path]:
         if self._merge_args is None:
             raise RuntimeError("No merge operation has been selected.")
         return self._merge_args
 
-    def success_merge_op(self, paths: List[str], output: str) -> None:
+    def success_merge_op(self, paths: List[Path], output: Path) -> None:
         typer.echo(f"Merged file saved in {output}.")
 
     def unknown_command_message(self) -> None:

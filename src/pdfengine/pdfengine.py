@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import List
 
 
@@ -7,5 +8,5 @@ class PdfEngine(ABC):
         pass
 
     @abstractmethod
-    def merge(self, paths: List[str], output: str) -> None:
+    def merge(self, paths: List[Path], output: Path) -> None:
         pass

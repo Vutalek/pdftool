@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import List, Tuple
 
 from ..types import OpType
@@ -17,11 +18,11 @@ class UI(ABC):
         pass
 
     @abstractmethod
-    def read_merge_op(self) -> Tuple[List[str], str]:
+    def read_merge_op(self) -> Tuple[List[Path], Path]:
         pass
 
     @abstractmethod
-    def success_merge_op(self, paths: List[str], output: str) -> None:
+    def success_merge_op(self, paths: List[Path], output: Path) -> None:
         pass
 
     @abstractmethod
