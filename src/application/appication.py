@@ -31,8 +31,8 @@ class Application(ABC):
             self.ui.unknown_command_message()
 
     def run(self):
-        self.init()
         try:
+            self.init()
             while(not self.isend()):
                 self.main()
         finally:
