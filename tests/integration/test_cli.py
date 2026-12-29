@@ -1,0 +1,51 @@
+import sys
+
+import pytest
+from pypdf import PdfReader
+
+from src.cli import CLIApplication
+
+
+@pytest.fixture
+def cli_app() -> CLIApplication:
+    return CLIApplication()
+
+def test_merge(cli_app, pdfs, tmp_path, capsys, monkeypatch):
+    output = tmp_path / "merged.pdf"
+
+    monkeypatch.setattr(sys, "argv", [
+        "pdftool",
+        "merge",
+        *[str(path) for path in pdfs],
+        "-o",
+        str(output),
+    ])
+
+    cli_app.run()
+
+    captured = capsys.readouterr()
+
+    assert captured.err == ""
+    assert captured.out == f"Merged file saved in {output}.\n"
+    assert output.exists()
+    assert len(PdfReader(output).pages) == 3
+
+def test_delete_page(cli_app, pdfs, tmp_path, capsys, monkeypatch):
+    output = tmp_path / "f3.pdf"
+
+    monkeypatch.setattr(sys, "argv", [
+        "pdftool",
+        "delete-page",
+        str(pdfs[1]),
+        "-o",
+        str(output),
+    ])
+
+    cli_app.run()
+
+    captured = capsys.readouterr()
+
+    assert captured.err == ""
+    assert captured.out == f"Result has been saved in {output}.\n"
+    assert output.exists()
+    assert len(PdfReader(output).pages) == 1
