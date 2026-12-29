@@ -1,6 +1,6 @@
 from .application import Application
 from .engines import PyPdfEngine
-from .ui import Dummy
+from .uis import Dummy
 
 
 class DummyApplication(Application):

@@ -1,7 +1,7 @@
 from typing import List, Tuple
 from argparse import ArgumentParser
 
-from .ui import UI
+from ..ui.ui import UI
 from ..types import OpType
 
 
