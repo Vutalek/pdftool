@@ -1,0 +1,85 @@
+name: CI/CD
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Application
+        type: choice
+        options:
+          - cli
+        default: cli
+        required: true
+      release:
+        description: Create a draft GitHub Release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.build.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.9.18'
+      - run: uv sync --locked --group dev
+
+      - name: Lint
+        run: uvx ruff@0.14.10 check src tests
+
+      - name: Unit tests
+        run: uv run --no-sync pytest -v tests/unit
+
+      - name: Integration tests
+        run: uv run --no-sync pytest -v tests/integration
+
+      - name: Build ${{ inputs.app || 'cli' }}
+        id: build
+        env:
+          APP: ${{ inputs.app || 'cli' }}
+        run: |
+          case "$APP" in
+            cli) package=pdftool ;;
+            *) echo "Unknown application: $APP" >&2; exit 1 ;;
+          esac
+          uv build --package "$package"
+          echo "tag=$APP-v$(uv version --package "$package" --short)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ steps.build.outputs.tag }}
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: ci
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.ci.outputs.tag }}
+          path: dist
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.ci.outputs.tag }}
+        run: |
+          gh release create "$TAG" dist/*.whl dist/*.tar.gz \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --draft --generate-notes --title "$TAG"
