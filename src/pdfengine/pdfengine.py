@@ -10,3 +10,7 @@ class PdfEngine(ABC):
     @abstractmethod
     def merge(self, paths: List[Path], output: Path) -> None:
         pass
+
+    @abstractmethod
+    def delete_page(self, path: Path, page: int, output: Path) -> None:
+        pass

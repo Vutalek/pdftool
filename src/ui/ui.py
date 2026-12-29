@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 
 from ..types import OpType
 
@@ -26,7 +26,19 @@ class UI(ABC):
         pass
 
     @abstractmethod
+    def read_delete_page_op(self) -> Tuple[Path, int, Optional[Path]]:
+        pass
+
+    @abstractmethod
+    def success_delete_page_op(self, path: Path, page: int, output: Path) -> None:
+        pass
+
+    @abstractmethod
     def unknown_command_message(self) -> None:
+        pass
+
+    @abstractmethod
+    def error_message(self, message: str) -> None:
         pass
 
     @abstractmethod
