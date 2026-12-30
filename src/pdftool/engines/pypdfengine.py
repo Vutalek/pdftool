@@ -50,3 +50,22 @@ class PyPdfEngine(PdfEngine):
         finally:
             if temporary_path is not None:
                 temporary_path.unlink(missing_ok=True)
+
+    def split(self, path: Path, page: int) -> None:
+        with pypdf.PdfReader(path) as reader:
+            page_count = len(reader.pages)
+            if not 2 <= page <= page_count:
+                raise ValueError(f"Page must be between 2 and {page_count}.")
+
+            writer1 = pypdf.PdfWriter()
+            writer2 = pypdf.PdfWriter()
+
+            writer1.append(reader, pages=(0, page - 1))
+            writer2.append(reader, pages=(page - 1, page_count))
+
+
+            parent_folder = path.parent
+            name = path.stem
+
+            writer1.write(parent_folder / f"{name}_part1.pdf")
+            writer2.write(parent_folder / f"{name}_part2.pdf")

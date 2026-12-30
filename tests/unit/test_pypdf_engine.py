@@ -28,3 +28,11 @@ def test_delete_page_modify(pdfs: List[Path], engine: PyPdfEngine):
     engine.delete_page(pdfs[1], 2, pdfs[1])
 
     assert len(PdfReader(pdfs[1]).pages) == 1
+
+def test_split(pdfs: List[Path], engine: PyPdfEngine, tmp_path: Path):
+    engine.split(pdfs[1], 2)
+
+    assert (tmp_path / "f2_part1.pdf").exists()
+    assert (tmp_path / "f2_part2.pdf").exists()
+    assert len(PdfReader(tmp_path / "f2_part1.pdf").pages) == 1
+    assert len(PdfReader(tmp_path / "f2_part2.pdf").pages) == 1

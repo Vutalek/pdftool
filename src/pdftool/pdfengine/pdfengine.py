@@ -14,3 +14,7 @@ class PdfEngine(ABC):
     @abstractmethod
     def delete_page(self, path: Path, page: int, output: Path) -> None:
         pass
+
+    @abstractmethod
+    def split(self, path: Path, page: int) -> None:
+        pass
