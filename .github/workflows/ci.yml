@@ -78,6 +78,7 @@ jobs:
           echo "tag=$APP-v$(uv version --package "$package" --short)" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@v6
+        if: github.event_name == 'workflow_dispatch' && inputs.release
         with:
           name: ${{ steps.build.outputs.tag }}
           path: |
