@@ -1,6 +1,6 @@
 [project]
 name = "pdftool"
-version = "0.1.0"
+version = "1.0.0"
 description = "PDF Tool for merging and another manipulations"
 authors = [
     { name = "vuta" }
