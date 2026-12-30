@@ -5,7 +5,7 @@ A command-line tool for merging PDFs, removing pages, and splitting documents.
 ## Install with [uv](https://docs.astral.sh/uv/)
 
 ```sh
-uv tool install git+https://github.com/Vutalek/pdftool.git@main
+uv tool install https://github.com/Vutalek/pdftool/archive/refs/heads/main.zip
 ```
 
 ## Commands
