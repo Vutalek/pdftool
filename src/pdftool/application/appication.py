@@ -32,6 +32,10 @@ class Application(ABC):
                 path, page, output = self.ui.read_delete_page_op()
                 self.engine.delete_page(path, page, output)
                 self.ui.success_delete_page_op(path, page, output)
+            elif op == "split":
+                    path, page = self.ui.read_split_op()
+                    self.engine.split(path, page)
+                    self.ui.success_split_op(path, page)
             else:
                 self.ui.unknown_command_message()
         except Exception as e:

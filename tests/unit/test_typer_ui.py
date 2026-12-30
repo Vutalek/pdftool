@@ -49,3 +49,16 @@ def test_delete_page_methods(typer_ui: TyperUI, capsys, output_path, expected_me
     assert path == Path("f1.pdf")
     assert output == Path(output_path)
     assert captured.out == expected_message
+
+def test_split_methods(typer_ui: TyperUI, capsys):
+    typer_ui._split(Path("f2.pdf"), 2)
+
+    op = typer_ui.get_op()
+    path, page = typer_ui.read_split_op()
+    typer_ui.success_split_op(path, page)
+    captured = capsys.readouterr()
+
+    assert op == "split"
+    assert path == Path("f2.pdf")
+    assert page == 2
+    assert captured.out == "Split files saved in f2_part1.pdf and f2_part2.pdf.\n"

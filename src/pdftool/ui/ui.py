@@ -34,6 +34,14 @@ class UI(ABC):
         pass
 
     @abstractmethod
+    def read_split_op(self) -> Tuple[Path, int]:
+        pass
+
+    @abstractmethod
+    def success_split_op(self, path: Path, page: int) -> None:
+        pass
+
+    @abstractmethod
     def unknown_command_message(self) -> None:
         pass
 
